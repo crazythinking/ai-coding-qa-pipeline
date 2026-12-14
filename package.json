@@ -14,7 +14,9 @@
     "@oh-my-pi/pi-coding-agent": "^18.2.6"
   },
   "scripts": {
-    "verify": "bun test scripts/verify-plugin.test.ts"
+    "verify": "bun test scripts/verify-plugin.test.ts",
+    "build:dsh": "bun run scripts/build-dsh.ts",
+    "verify:dsh": "bun run build:dsh && bun test dsh/scripts/verify.test.ts"
   },
   "omp": {
     "name": "ai-coding-qa-pipeline",

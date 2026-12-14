@@ -13,6 +13,7 @@ description: Use when running CRAP complexity analysis and refactoring over-thre
 ## 执行序列
 
 1. 从 `.omp/quality.yml` 读该语言 `complexity` 命令(如 `ai-coding-qa-pipeline crap-check --threshold 6`)。
+   DSH 下该命令的等价物是 `qa_crap_check` 工具(参数 `threshold` / `paths` 与 CLI 一致)。
 2. 运行得超阈值函数清单,记录 `worst_crap_before`。
 3. 逐函数重构:拆分函数、降低圈复杂度、消除重复代码、重命名不清晰标识符。
 4. **每轮重构后复跑 `test` 与 `arch` 命令确认全绿**,再继续下一处。

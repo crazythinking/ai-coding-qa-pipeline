@@ -4,8 +4,12 @@ description: Use when orchestrating the full ai-coding-qa-pipeline development f
 
 # Orchestrator Playbook — 主会话编排六环流水线
 
-主会话(=用户直接对话的会话)是**编排者**:读 `.omp/quality.yml`,逐环派发 task agent,
+主会话(=用户直接对话的会话)是**编排者**:读 `.omp/quality.yml`,逐环派发同名子代理,
 亲自执行并验证门禁,推进流水线。本 playbook 自包含,不依赖仓库外设计文档。
+
+> 子代理派发方式按宿主决定:omp 用 task 工具指定 `agent` 名;DSH 用同名子代理工具
+> (`spec-definer` / `coder` / `cleaner` / `architect` / `reinforcer` / `qa-runner`)。
+> 门禁工具名两种宿主一致(`qa_spec_check` / `qa_crap_check` / `qa_doctor` / `qa_pipeline_state`)。
 
 ## 何时用 / 何时不用
 

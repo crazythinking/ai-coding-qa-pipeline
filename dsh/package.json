@@ -1,0 +1,36 @@
+{
+  "name": "dsh-ai-coding-qa-pipeline",
+  "version": "0.1.0",
+  "description": "DSH 六-agent 开发流水线组合包:四门禁工具 + 六个角色 Agent Preset + 编排/执行技能",
+  "type": "module",
+  "main": "./lib/tools.js",
+  "exports": {
+    ".": "./lib/tools.js",
+    "./tools": "./lib/tools.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/",
+    "skills/",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "qa-pipeline",
+    "agent-preset"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dependencies": {
+    "@cucumber/gherkin": "^30.0.0",
+    "yaml": "^2.9.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -11,6 +11,7 @@ bin/ai-coding-qa-pipeline.ts    门禁 CLI 薄壳(bun 运行,@cucumber/gherkin �
 extensions/index.ts    omp extension:注册 4 个门禁工具(qa_spec_check/qa_crap_check/qa_doctor/qa_pipeline_state)
 src/gates.ts           门禁核心逻辑(纯函数,CLI 与 extension 工具共用,行为一致)
 skills/                pipeline-setup(初始化)+ orchestrator-playbook(主会话编排)+ coder/cleaner/reinforcer/qa-runner 四份 playbook
+dsh/                   DSH 组合包:同一门禁核心 + 7 个 Agent Preset + 6 个同名子代理工具(见 dsh/README.md)
 ```
 
 agent 正文只引用项目级 `.omp/quality.yml`(不写死路径);门禁由插件提供(工具优先,CLI 等价),项目内零脚本。
@@ -25,6 +26,20 @@ omp plugin install github:crazythinking/ai-coding-qa-pipeline   # GitHub 源:age
 
 安装即得:6 个 agent 全局可用、4 个门禁工具注册(主会话直接调用,无需 CLI 进 PATH)、skills 可被技能发现。
 不需要再单独 `bun link` —— 旧的两段式(link + bun link)已由单步 `omp plugin install` 取代。
+
+## DSH 组合包(dsh/)
+
+同一套流水线另有一份 DSH(DeepSeek Harness)发行,规范见 [`dsh/README.md`](dsh/README.md):
+
+```bash
+cd dsh && bun pm pack
+dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.0.tgz
+```
+
+- 门禁:Host 工具 `qa_spec_check` / `qa_crap_check` / `qa_doctor` / `qa_pipeline_state`(与 omp 同名同行为)
+- 技能:包内 `skills/`,由 `dsh-skill-filesystem` 的 `bundledSkillDir` 直接挂载,不落 `$DSH_HOME`
+- 角色:7 个 Agent Preset(1 编排 + 6 角色)+ 6 个同名子代理工具,`spawn` 后端按 preset 装配
+- 单一事实源:`dsh/lib/gates.js` 与 `dsh/skills/` 均由 `bun run build:dsh` 从 `src/gates.ts`、`skills/` 生成
 
 ## 初始化质量配置(setup)
 
@@ -121,7 +136,8 @@ bun run verify                 # 单元层 + 集成层全绿才可发布
   本地路径走 link、tarball 参数会被当目录读而 ENOTDIR;仅外部源(GitHub/npm)分发支持干净重装),之后用
   `bun run verify` 的集成层对副本 loadExtensions 验证(load errors=0 + 4 工具注册);或重启
   会话使发现刷新。
-- 门禁逻辑在 `src/gates.ts`(单一事实源),`bin/` 薄壳与 `extensions/index.ts` 都复用它;改门禁只改 gates.ts。
+- 门禁逻辑在 `src/gates.ts`(单一事实源),`bin/` 薄壳、`extensions/index.ts` 与 `dsh/lib/gates.js` 都复用它;改门禁只改 gates.ts。
+- 改 `src/gates.ts` / `agents/*.md` / `skills/*` 后跑 `bun run build:dsh`,再 `bun run verify:dsh`;禁止手改 `dsh/` 生成物。
 - 改 qa-flow 模板时,`src/gates.ts` 的 `REQUIRED_QA_HEADER` 与 spec-definer.md 正文模板**必须同步**。
 - 四个执行 agent 经 `autoload-skills` 挂 `skills/*-playbook/SKILL.md`;改技能与 agent 正文时避免同一规则两处表述(双源漂移)。
 - 门禁改动后必须实测合法/非法两路(教训:gherkin-lint 无配置 exit=0 零检查,已弃用)。

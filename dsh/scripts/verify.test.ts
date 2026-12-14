@@ -1,0 +1,89 @@
+/**
+ * DSH 组合包验证(bun test):
+ *  1. manifest 与生成物结构:宿主行 + 1 编排 preset + 6 角色 preset + 6 子代理工具;
+ *  2. 编译后的门禁核心与 omp/CLI 同源行为:合法/非法两路;
+ *  3. 技能副本覆盖所有 autoload-skills。
+ */
+import { describe, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { parse as parseYaml } from 'yaml'
+import { specCheck, pipelineState } from '../lib/gates.js'
+
+const DSH = join(import.meta.dir, '..')
+const ROOT = join(DSH, '..')
+
+const GOOD_SPEC =
+  '# language: zh-CN\n功能: 示例功能\n  场景: 校验输入\n    假如 存在输入数据\n    当 执行校验\n    那么 校验通过\n'
+const BAD_SPEC = 'Feature: x\nScenario: s\n  Given a\n'
+const GOOD_QA =
+  '# QA 流程:示例功能\n## 前置条件\n- 系统已启动\n## 步骤\n| 步骤 | 操作 | 预期结果 |\n| 1 | 执行校验 | 校验通过 |\n'
+
+function fixture() {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-qa-'))
+  writeFileSync(join(dir, 'spec.feature'), GOOD_SPEC)
+  writeFileSync(join(dir, 'qa-flow.md'), GOOD_QA)
+  return dir
+}
+
+describe('DSH bundle manifest', () => {
+  test('package.json 声明 dsh.bundle 且导出工具入口', () => {
+    const pkg = JSON.parse(readFileSync(join(DSH, 'package.json'), 'utf8'))
+    expect(pkg.dsh.bundle.patch).toBe('./cordis.patch.yml')
+    expect(pkg.exports['./tools']).toBe('./lib/tools.js')
+    expect(existsSync(join(DSH, 'lib', 'gates.js'))).toBe(true)
+  })
+
+  test('patch 含宿主门禁工具、技能 provider、7 个 preset、6 个子代理工具', () => {
+    const patch = readFileSync(join(DSH, 'cordis.patch.yml'), 'utf8')
+    expect(patch).toContain("id: ai-coding-qa-pipeline-tools")
+    expect(patch).toContain("id: ai-coding-qa-pipeline-skills")
+    expect(patch).toContain('bundledSkillDir: !!js')
+    expect(patch).toContain("id: preset-ai-qa-orchestrator")
+    expect(patch.match(/name: "@deepseek-ai\/dsh-agent-preset"/g)?.length).toBe(7)
+    expect(patch.match(/toolName: (spec-definer|coder|cleaner|architect|reinforcer|qa-runner)/g)?.length).toBe(6)
+    // preset 行靠 dsh-agent-preset 的 inject 等待 agentPresets 服务:
+    // 有服务(web/desktop)才挂载,无服务(TUI)保持 dormant,不产生加载错误。
+    expect(patch).not.toContain("disabled: !!js \"!ctx.get('agentPresets')\"")
+  })
+})
+
+describe('门禁核心(编译产物)', () => {
+  test('合法规格通过,非法规格 exit=1', () => {
+    const dir = fixture()
+    expect(specCheck('spec.feature', 'qa-flow.md', dir).exitCode).toBe(0)
+    writeFileSync(join(dir, 'spec.feature'), BAD_SPEC)
+    expect(specCheck('spec.feature', 'qa-flow.md', dir).exitCode).toBe(1)
+  })
+
+  test('编排状态读写闭环,坏 JSON 拒绝写入', () => {
+    const dir = fixture()
+    const state = join(dir, '.scratch', 'demo', 'pipeline-state.json')
+    expect(pipelineState('read', [state], dir).exitCode).toBe(0)
+    const update = pipelineState('update', [state, JSON.stringify({ feature: 'demo', current_ring: 'G1', completed_rings: ['G0'] })], dir)
+    expect(update.exitCode).toBe(0)
+    const read = pipelineState('read', [state], dir)
+    expect(read.lines.join('\n')).toContain('"current_ring": "G1"')
+    expect(pipelineState('update', [state, '{bad'], dir).exitCode).toBe(2)
+  })
+})
+
+describe('技能副本', () => {
+  test('每个 agent 的 autoload-skills 都有对应 SKILL.md', async () => {
+    const files = (await Array.fromAsync(new Bun.Glob('agents/*.md').scan(ROOT)))
+    for (const file of files) {
+      const raw = readFileSync(join(ROOT, file), 'utf8')
+      const meta = parseYaml(/^---\n([\s\S]*?)\n---/.exec(raw)![1]) as Record<string, unknown>
+      const skills = meta['autoload-skills']
+      if (!Array.isArray(skills)) continue
+      for (const skill of skills) {
+        expect(existsSync(join(DSH, 'skills', String(skill), 'SKILL.md'))).toBe(true)
+      }
+    }
+    for (const skill of ['orchestrator-playbook', 'pipeline-setup']) {
+      expect(existsSync(join(DSH, 'skills', skill, 'SKILL.md'))).toBe(true)
+    }
+  })
+})

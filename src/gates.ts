@@ -409,7 +409,7 @@ export const INSTALL_HINTS: Record<string, string> = {
   shellcheck: "apt install shellcheck / brew install shellcheck",
   mvn: "apt install maven / sdk install maven",
   "gherkin-utils": "bun add -g @cucumber/gherkin-utils",
-  "ai-coding-qa-pipeline": "omp plugin install github:crazythinking/ai-coding-qa-pipeline(本插件自带门禁,无需独立安装)",
+  "ai-coding-qa-pipeline": "由插件自带门禁工具(omp 扩展 / DSH 工具),无需独立安装 CLI",
 };
 
 interface GateEntry {
@@ -515,7 +515,7 @@ export function doctor(qPath: string, cwd = process.cwd()): DoctorOutcome {
     const code = (e as NodeJS.ErrnoException)?.code;
     if (code === "ENOENT") {
       lines.push(`[doctor] 未找到质量配置: ${resolved}`);
-      lines.push('[doctor] 项目尚未接入流水线。请在 omp 会话中对主会话说"初始化质量配置",触发 pipeline-setup 技能生成 .omp/quality.yml;已有项目新增语言门禁同理。');
+      lines.push('[doctor] 项目尚未接入流水线。请对主会话说"初始化质量配置",触发 pipeline-setup 技能生成 .omp/quality.yml;已有项目新增语言门禁同理。');
       return { lines, exitCode: 2, ok: 0, missing: 0, skipped: 0 };
     }
     lines.push(`[doctor] 读取失败: ${resolved} (${e instanceof Error ? e.message : String(e)})`);
