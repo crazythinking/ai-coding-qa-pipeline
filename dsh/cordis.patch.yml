@@ -52,6 +52,8 @@
             name: "@deepseek-ai/dsh-tool-skill"
           - id: tool-todo
             name: "@deepseek-ai/dsh-tool-todo"
+            config:
+              allowParallelInProgress: true
           - id: tool-ask-user
             name: "@deepseek-ai/dsh-tool-ask-user"
           - id: delegate-architect
@@ -60,42 +62,36 @@
               provider: spawn
               toolName: architect
               agentPreset: ai-qa-architect
-              enableRunInBackground: false
           - id: delegate-cleaner
             name: "@deepseek-ai/dsh-tool-subagent"
             config:
               provider: spawn
               toolName: cleaner
               agentPreset: ai-qa-cleaner
-              enableRunInBackground: false
           - id: delegate-coder
             name: "@deepseek-ai/dsh-tool-subagent"
             config:
               provider: spawn
               toolName: coder
               agentPreset: ai-qa-coder
-              enableRunInBackground: false
           - id: delegate-qa-runner
             name: "@deepseek-ai/dsh-tool-subagent"
             config:
               provider: spawn
               toolName: qa-runner
               agentPreset: ai-qa-qa-runner
-              enableRunInBackground: false
           - id: delegate-reinforcer
             name: "@deepseek-ai/dsh-tool-subagent"
             config:
               provider: spawn
               toolName: reinforcer
               agentPreset: ai-qa-reinforcer
-              enableRunInBackground: false
           - id: delegate-spec-definer
             name: "@deepseek-ai/dsh-tool-subagent"
             config:
               provider: spawn
               toolName: spec-definer
               agentPreset: ai-qa-spec-definer
-              enableRunInBackground: false
     - id: preset-ai-qa-architect
       name: "@deepseek-ai/dsh-agent-preset"
       config:

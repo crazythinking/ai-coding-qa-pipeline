@@ -34,7 +34,7 @@ dsh/
 
 ```bash
 cd dsh && bun pm pack
-dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.0.tgz
+dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.2.tgz
 ```
 
 发布到 npm 后:
@@ -43,8 +43,10 @@ dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.0.tgz
 dsh plugin --profile web add dsh-ai-coding-qa-pipeline
 ```
 
-> 本地开发不要用 `dsh plugin add /path/to/dsh`:pnpm 会建软链接,插件行按链接目标解析
-> `@deepseek-ai/dsh-agent-preset` 等宿主包会失败。用 tarball 或 npm 安装(真实目录副本)。
+> 本地开发可直接 `dsh plugin --profile web add /path/to/dsh`(pnpm link),改完重启即生效。
+> tarball 安装也可用,但 pnpm 11 供应链校验会把本地 file 依赖当成未发布版本,
+> 后续再 `pnpm add` 会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`(404),本地调试优先 link。
+> 发布到 npm 后 `dsh plugin add dsh-ai-coding-qa-pipeline` 不受此限制。
 
 安装后重启 profile。新建会话时选择 **流水线编排** preset;六个角色 preset 由子代理工具自动使用。
 

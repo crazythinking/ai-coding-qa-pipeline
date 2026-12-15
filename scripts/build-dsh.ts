@@ -124,7 +124,6 @@ function delegationRow(agent: AgentFile): Record<string, unknown> {
       provider: 'spawn',
       toolName: agent.name,
       agentPreset: `ai-qa-${agent.name}`,
-      enableRunInBackground: false,
     },
   }
 }
@@ -166,7 +165,7 @@ function orchestratorRow(agents: AgentFile[]): Record<string, unknown> {
         { id: 'tool-pwsh', name: '@deepseek-ai/dsh-tool-pwsh', disabled: DISABLED_POSIX },
         { id: 'tool-jobs', name: '@deepseek-ai/dsh-tool-jobs' },
         { id: 'tool-skill', name: '@deepseek-ai/dsh-tool-skill' },
-        { id: 'tool-todo', name: '@deepseek-ai/dsh-tool-todo' },
+        { id: 'tool-todo', name: '@deepseek-ai/dsh-tool-todo', config: { allowParallelInProgress: true } },
         { id: 'tool-ask-user', name: '@deepseek-ai/dsh-tool-ask-user' },
           ...agents.map(delegationRow),
       ],

@@ -33,7 +33,7 @@ omp plugin install github:crazythinking/ai-coding-qa-pipeline   # GitHub 源:age
 
 ```bash
 cd dsh && bun pm pack
-dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.0.tgz
+dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.2.tgz
 ```
 
 - 门禁:Host 工具 `qa_spec_check` / `qa_crap_check` / `qa_doctor` / `qa_pipeline_state`(与 omp 同名同行为)

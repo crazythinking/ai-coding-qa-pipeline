@@ -44,6 +44,16 @@ describe('DSH bundle manifest', () => {
     expect(patch).toContain("id: preset-ai-qa-orchestrator")
     expect(patch.match(/name: "@deepseek-ai\/dsh-agent-preset"/g)?.length).toBe(7)
     expect(patch.match(/toolName: (spec-definer|coder|cleaner|architect|reinforcer|qa-runner)/g)?.length).toBe(6)
+    // tool-todo 的 Config.allowParallelInProgress 是必填布尔,缺配置会让整个 preset 挂载失败。
+    expect(patch).toMatch(/id: tool-todo\n\s+name: "@deepseek-ai\/dsh-tool-todo"\n\s+config:\n\s+allowParallelInProgress: true/)
+    // 宿主插件 Config 的其它必填项:persona.prefix / agent-instructions.maxBytes /
+    // tool-fs-search.sampleOverCapGlobResults / tool-subagent.provider。
+    expect(patch.match(/prefix: \|-\n/g)?.length).toBe(7)
+    expect(patch.match(/maxBytes: 65536/g)?.length).toBe(7)
+    expect(patch.match(/sampleOverCapGlobResults: false/g)?.length).toBe(6)
+    expect(patch.match(/provider: spawn/g)?.length).toBe(6)
+    // 0.2.x 的 tool-subagent 已无 enableRunInBackground 字段,不要写未知键。
+    expect(patch).not.toContain('enableRunInBackground')
     // preset 行靠 dsh-agent-preset 的 inject 等待 agentPresets 服务:
     // 有服务(web/desktop)才挂载,无服务(TUI)保持 dormant,不产生加载错误。
     expect(patch).not.toContain("disabled: !!js \"!ctx.get('agentPresets')\"")
