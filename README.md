@@ -32,8 +32,15 @@ omp plugin install github:crazythinking/ai-coding-qa-pipeline   # GitHub 源:age
 同一套流水线另有一份 DSH(DeepSeek Harness)发行,规范见 [`dsh/README.md`](dsh/README.md):
 
 ```bash
+# 从 GitHub 安装(包在仓库的 dsh/ 子目录,用 pnpm 的 #path: 语法;URL 含 # 必须加引号)
+dsh plugin --profile web add 'github:crazythinking/ai-coding-qa-pipeline#path:/dsh'
+
+# 本地开发:link 安装,改完重启 web 即生效
+dsh plugin --profile web add /path/to/ai-coding-qa-pipeline/dsh
+
+# 或打 tarball 安装(注意 pnpm 11 供应链校验,后续 pnpm add 可能报本地版本 404)
 cd dsh && bun pm pack
-dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.2.tgz
+dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.3.tgz
 ```
 
 - 门禁:Host 工具 `qa_spec_check` / `qa_crap_check` / `qa_doctor` / `qa_pipeline_state`(与 omp 同名同行为)

@@ -1,5 +1,6 @@
 ---
-description: Use when validating test effectiveness via mutation testing after cleaning, killing survivors and documenting equivalents until zero survivors at 100% coverage on the diff scope. Loaded by the reinforcer agent.
+name: reinforcer-playbook
+description: "Use when validating test effectiveness via mutation testing after cleaning, killing survivors and documenting equivalents until zero survivors at 100% coverage on the diff scope. Loaded by the reinforcer agent."
 ---
 
 # Reinforcer Playbook — 变异测试补强

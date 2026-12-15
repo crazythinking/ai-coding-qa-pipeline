@@ -1,5 +1,6 @@
 ---
-description: Use when implementing a feature and its unit tests from a confirmed Gherkin spec, until the project's quality gates pass. Loaded by the coder agent before its first assignment.
+name: coder-playbook
+description: "Use when implementing a feature and its unit tests from a confirmed Gherkin spec, until the project's quality gates pass. Loaded by the coder agent before its first assignment."
 ---
 
 # Coder Playbook — 按规格实现 + 验证纪律

@@ -1,5 +1,6 @@
 ---
-description: Use when converting a QA flow document into executable end-to-end verification and running it from a real user's perspective. Only when quality.yml declares a non-null e2e interaction surface. Loaded by the qa-runner agent.
+name: qa-runner-playbook
+description: "Use when converting a QA flow document into executable end-to-end verification and running it from a real user's perspective. Only when quality.yml declares a non-null e2e interaction surface. Loaded by the qa-runner agent."
 ---
 
 # QA-Runner Playbook — 端到端验证

@@ -1,5 +1,6 @@
 ---
-description: Use when running CRAP complexity analysis and refactoring over-threshold functions after coding. Loaded by the cleaner agent before its first assignment.
+name: cleaner-playbook
+description: "Use when running CRAP complexity analysis and refactoring over-threshold functions after coding. Loaded by the cleaner agent before its first assignment."
 ---
 
 # Cleaner Playbook — CRAP 复杂度重构

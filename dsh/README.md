@@ -32,9 +32,27 @@ dsh/
 
 ## 安装
 
+### 从 GitHub 安装
+
+包位于仓库 `dsh/` 子目录,用 pnpm 的 `#path:` 语法指定子目录(URL 含 `#`,shell 里必须加引号):
+
+```bash
+dsh plugin --profile web add 'github:crazythinking/ai-coding-qa-pipeline#path:/dsh'
+```
+
+### 本地开发(link)
+
+```bash
+dsh plugin --profile web add /path/to/ai-coding-qa-pipeline/dsh
+```
+
+改动 `src/gates.ts` / `agents/*.md` / `skills/*` 后跑 `bun run build:dsh`,重启 profile 即生效。
+
+### 从 tarball 安装
+
 ```bash
 cd dsh && bun pm pack
-dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.2.tgz
+dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.3.tgz
 ```
 
 发布到 npm 后:
@@ -43,9 +61,9 @@ dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.2.tgz
 dsh plugin --profile web add dsh-ai-coding-qa-pipeline
 ```
 
-> 本地开发可直接 `dsh plugin --profile web add /path/to/dsh`(pnpm link),改完重启即生效。
-> tarball 安装也可用,但 pnpm 11 供应链校验会把本地 file 依赖当成未发布版本,
-> 后续再 `pnpm add` 会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`(404),本地调试优先 link。
+> GitHub 安装解析到安装时的默认分支最新 commit;仓库更新后重跑 add 即可刷新。
+> tarball 安装注意 pnpm 11 供应链校验会把本地 file 依赖当成未发布版本,
+> 后续再 `pnpm add` 会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`(404);本地调试优先 link。
 > 发布到 npm 后 `dsh plugin add dsh-ai-coding-qa-pipeline` 不受此限制。
 
 安装后重启 profile。新建会话时选择 **流水线编排** preset;六个角色 preset 由子代理工具自动使用。

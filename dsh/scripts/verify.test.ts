@@ -96,4 +96,16 @@ describe('技能副本', () => {
       expect(existsSync(join(DSH, 'skills', skill, 'SKILL.md'))).toBe(true)
     }
   })
+
+  test('每个 SKILL.md 的 frontmatter 都有 name + description(DSH 发现硬要求)', async () => {
+    const files = await Array.fromAsync(new Bun.Glob('dsh/skills/*/SKILL.md').scan(ROOT))
+    expect(files.length).toBe(6)
+    for (const file of files) {
+      const raw = readFileSync(join(ROOT, file), 'utf8')
+      const meta = parseYaml(/^---\n([\s\S]*?)\n---/.exec(raw)![1]) as Record<string, unknown>
+      expect(typeof meta.name).toBe('string')
+      expect(typeof meta.description).toBe('string')
+      expect(String(meta.name).length).toBeGreaterThan(0)
+    }
+  })
 })

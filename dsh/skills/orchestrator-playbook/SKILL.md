@@ -1,5 +1,6 @@
 ---
-description: Use when orchestrating the full ai-coding-qa-pipeline development flow (spec → code → clean → architect → reinforce → QA) for a feature in the current project. Trigger words: 开发 feature-x / 完整开发流程 / 走流水线 / 继续 feature-x (恢复). Loaded by the main session (orchestrator), not by any execution agent.
+name: orchestrator-playbook
+description: "Use when orchestrating the full ai-coding-qa-pipeline development flow (spec → code → clean → architect → reinforce → QA) for a feature in the current project. Trigger words: 开发 feature-x / 完整开发流程 / 走流水线 / 继续 feature-x (恢复). Loaded by the main session (orchestrator), not by any execution agent."
 ---
 
 # Orchestrator Playbook — 主会话编排六环流水线

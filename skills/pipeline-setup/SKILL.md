@@ -1,5 +1,6 @@
 ---
-description: Use when initializing ai-coding-qa-pipeline quality gates for a project (detect languages, confirm gate commands, generate .omp/quality.yml), or when adding a new language dependency to an existing project. Trigger words: 初始化质量配置 / 接入流水线 / 加个语言门禁.
+name: pipeline-setup
+description: "Use when initializing ai-coding-qa-pipeline quality gates for a project (detect languages, confirm gate commands, generate .omp/quality.yml), or when adding a new language dependency to an existing project. Trigger words: 初始化质量配置 / 接入流水线 / 加个语言门禁."
 ---
 
 # Pipeline Setup — 初始化 / 更新项目质量门禁
