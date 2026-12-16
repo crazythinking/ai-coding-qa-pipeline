@@ -256,6 +256,18 @@ describe("src/gates.ts 单元层", () => {
     } finally { fx.cleanup(); }
   });
 
+  test("doctor 剥离 Windows cd /d 前缀,/d 不当作工具名", () => {
+    const fx = makeFixture();
+    try {
+      const q = fx.write("quality.yml", "e2e: null\nlanguages:\n  sh:\n    test: cd /d subdir && cat\n");
+      const r = doctor(q);
+      const joined = r.lines.join("\n");
+      expect(r.exitCode).toBe(0, joined);
+      expect(joined).toContain("[OK]       sh.test");
+      expect(joined).not.toContain("[MISSING]  sh.test /d");
+    } finally { fx.cleanup(); }
+  });
+
   test("doctor 深度前置:vitest --coverage 缺 @vitest/coverage-v8 报 MISSING-DEP exit=2(修复假绿)", () => {
     const fx = makeFixture();
     try {

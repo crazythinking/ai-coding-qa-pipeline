@@ -11,6 +11,10 @@ function asRecord(value) {
 function resolvePath(cwd, p) {
   return isAbsolute(p) ? p : join(cwd, p);
 }
+function pathKey(cwd, p) {
+  const normalized = resolvePath(cwd, p).replace(/\\/g, "/");
+  return process.platform === "win32" ? normalized.toLowerCase() : normalized;
+}
 function collectScenarios(feature) {
   const out = [];
   const walk = (children) => {
@@ -336,14 +340,14 @@ function crapCheck(threshold, paths, extraLines, cwd = process.cwd()) {
       if (!asRecord(block) || typeof block.type !== "string" || typeof block.name !== "string" || typeof block.complexity !== "number")
         continue;
       if (block.type === "function" || block.type === "method")
-        complexity.set(`${file}:${block.name}`, block.complexity);
+        complexity.set(`${pathKey(cwd, file)}:${block.name}`, block.complexity);
     }
   }
   const coverage = new Map;
   if (asRecord(covRec.files)) {
     for (const [file, info] of Object.entries(covRec.files)) {
       if (asRecord(info) && asRecord(info.summary) && typeof info.summary.percent_covered === "number") {
-        coverage.set(resolvePath(cwd, file), info.summary.percent_covered);
+        coverage.set(pathKey(cwd, file), info.summary.percent_covered);
       }
     }
   }
@@ -373,9 +377,9 @@ var INSTALL_HINTS = {
   radon: "pip3 install radon",
   coverage: "pip3 install coverage",
   "lint-imports": "pip3 install import-linter",
-  bats: "apt install bats / brew install bats-core",
-  shellcheck: "apt install shellcheck / brew install shellcheck",
-  mvn: "apt install maven / sdk install maven",
+  bats: "apt install bats / brew install bats-core / Windows: MSYS2 pacman -S bats",
+  shellcheck: "apt install shellcheck / brew install shellcheck / Windows: winget install koalaman.shellcheck",
+  mvn: "apt install maven / sdk install maven / Windows: winget install Apache.Maven",
   "gherkin-utils": "bun add -g @cucumber/gherkin-utils",
   "ai-coding-qa-pipeline": "由插件自带门禁工具(omp 扩展 / DSH 工具),无需独立安装 CLI"
 };
@@ -402,7 +406,7 @@ function collectGates(root) {
 function leadingTool(cmd) {
   let rest = cmd.trim();
   for (;; ) {
-    const m = rest.match(/^cd\s+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\S+)\s*&&\s+/);
+    const m = rest.match(/^cd\s+(?:\/d\s+)?("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\S+)\s*&&\s+/i);
     if (!m)
       break;
     rest = rest.slice(m[0].length).trim();

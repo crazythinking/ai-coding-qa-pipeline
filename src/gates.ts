@@ -56,6 +56,12 @@ function resolvePath(cwd: string, p: string): string {
   return isAbsolute(p) ? p : join(cwd, p);
 }
 
+/** 跨平台路径键:绝对路径 + 正斜杠 + Windows 统一小写(radon/coverage 的 key 都转成同一形态)。 */
+function pathKey(cwd: string, p: string): string {
+  const normalized = resolvePath(cwd, p).replace(/\\/g, "/");
+  return process.platform === "win32" ? normalized.toLowerCase() : normalized;
+}
+
 /** 收集 feature 下所有场景/场景大纲(支持 Rule 嵌套)。 */
 function collectScenarios(feature: FeatureLike | undefined): ScenarioLike[] {
   const out: ScenarioLike[] = [];
@@ -364,16 +370,16 @@ export function crapCheck(threshold: number, paths: string[], extraLines?: strin
     if (!Array.isArray(blocks)) continue;
     for (const block of blocks) {
       if (!asRecord(block) || typeof block.type !== "string" || typeof block.name !== "string" || typeof block.complexity !== "number") continue;
-      if (block.type === "function" || block.type === "method") complexity.set(`${file}:${block.name}`, block.complexity);
+      if (block.type === "function" || block.type === "method") complexity.set(`${pathKey(cwd, file)}:${block.name}`, block.complexity);
     }
   }
   const coverage = new Map<string, number>();
   if (asRecord(covRec.files)) {
     for (const [file, info] of Object.entries(covRec.files)) {
       if (asRecord(info) && asRecord(info.summary) && typeof info.summary.percent_covered === "number") {
-        // radon key 经 resolvePath 已是绝对路径;coverage json 的 key 是相对路径,
-        // 必须规范化为绝对路径两者才匹配(否则 cov 恒 0 → 假超标)
-        coverage.set(resolvePath(cwd, file), info.summary.percent_covered);
+        // radon key 是绝对路径;coverage json 的 key 是相对路径;两者统一为 pathKey
+        // (Windows 反斜杠/大小写差异也会导致 cov 恒 0 → 假超标)
+        coverage.set(pathKey(cwd, file), info.summary.percent_covered);
       }
     }
   }
@@ -405,9 +411,9 @@ export const INSTALL_HINTS: Record<string, string> = {
   radon: "pip3 install radon",
   coverage: "pip3 install coverage",
   "lint-imports": "pip3 install import-linter",
-  bats: "apt install bats / brew install bats-core",
-  shellcheck: "apt install shellcheck / brew install shellcheck",
-  mvn: "apt install maven / sdk install maven",
+  bats: "apt install bats / brew install bats-core / Windows: MSYS2 pacman -S bats",
+  shellcheck: "apt install shellcheck / brew install shellcheck / Windows: winget install koalaman.shellcheck",
+  mvn: "apt install maven / sdk install maven / Windows: winget install Apache.Maven",
   "gherkin-utils": "bun add -g @cucumber/gherkin-utils",
   "ai-coding-qa-pipeline": "由插件自带门禁工具(omp 扩展 / DSH 工具),无需独立安装 CLI",
 };
@@ -435,12 +441,13 @@ function collectGates(root: Record<string, unknown>): GateEntry[] {
   return gates;
 }
 
-/** 取门禁命令的首词工具名。shell 内建 cd 不在 PATH(`which cd` 必失败),故剥离 `cd <path> && ` 前缀
+/** 取门禁命令的首词工具名。shell 内建 cd 不在 PATH(`which cd`/`where cd` 必失败),故剥离 `cd [/d] <path> && ` 前缀
  *  (可循环,路径支持引号)后再取首词——doctor 只认可 PATH 可寻的执行文件。 */
 function leadingTool(cmd: string): string {
   let rest = cmd.trim();
   for (;;) {
-    const m = rest.match(/^cd\s+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\S+)\s*&&\s+/);
+    // Windows cmd 用 `cd /d <path> && ...` 跨盘符切目录;/d 不是路径,必须一起剥离。
+    const m = rest.match(/^cd\s+(?:\/d\s+)?("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\S+)\s*&&\s+/i);
     if (!m) break;
     rest = rest.slice(m[0].length).trim();
   }

@@ -22,7 +22,7 @@ description: "Use when initializing ai-coding-qa-pipeline quality gates for a pr
 - 构建文件:`pyproject.toml`(python)、`pom.xml`/`build.gradle`(java)、`package.json`(node/ts)、`go.mod`(go)、`Cargo.toml`(rust);无清单但存在大量 `*.sh` → shell
 - 测试目录:`tests/`、`src/test/`、`spec/`
 - 已有工具配置:`setup.cfg`、import-linter 契约、`.pitest`、`.eslintrc` 等
-- 工具在位性:`which <候选命令首词>`(pytest / mutmut / bats / shellcheck / mvn / …)
+- 工具在位性:`which <候选命令首词>`(POSIX)/ `where <候选命令首词>`(Windows)(pytest / mutmut / bats / shellcheck / mvn / …)
 
 产出:候选语言清单 + 每语言候选命令。候选来自 `references/lang-profiles.md` 建议表 + 项目已有配置推导,逐条标注"建议,非断言"。
 
