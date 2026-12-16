@@ -1,6 +1,6 @@
 {
   "name": "dsh-ai-coding-qa-pipeline",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "DSH 六-agent 开发流水线组合包:四门禁工具 + 六个角色 Agent Preset + 编排/执行技能",
   "type": "module",
   "main": "./lib/tools.js",
