@@ -545,7 +545,9 @@ export function doctor(qPath: string, cwd = process.cwd()): DoctorOutcome {
       continue;
     }
     const tool = leadingTool(gate.cmd);
-    const found = spawnSync("which", [tool], { encoding: "utf8", cwd }).status === 0;
+    // Windows 无 which;where(.exe) 是系统自带,退出码语义一致(找到=0,未找到=1)。
+    const lookup = process.platform === "win32" ? "where" : "which";
+    const found = spawnSync(lookup, [tool], { encoding: "utf8", cwd }).status === 0;
     if (found) {
       const deep = deepPreChecks(gate.label, gate.cmd, cwd);
       if (deep.length > 0) {

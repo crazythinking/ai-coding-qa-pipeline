@@ -497,7 +497,8 @@ function doctor(qPath, cwd = process.cwd()) {
       continue;
     }
     const tool = leadingTool(gate.cmd);
-    const found = spawnSync("which", [tool], { encoding: "utf8", cwd }).status === 0;
+    const lookup = process.platform === "win32" ? "where" : "which";
+    const found = spawnSync(lookup, [tool], { encoding: "utf8", cwd }).status === 0;
     if (found) {
       const deep = deepPreChecks(gate.label, gate.cmd, cwd);
       if (deep.length > 0) {
