@@ -34,10 +34,10 @@ dsh/
 
 ### 从 GitHub 安装
 
-包位于仓库 `dsh/` 子目录,用 pnpm 的 `#path:` 语法指定子目录(URL 含 `#`,shell 里必须加引号):
+包位于仓库 `dsh/` 子目录,用 pnpm 的 `#path:` 语法指定子目录(URL 含 `#`,shell 里必须加引号;注意 path 值不能以 `/` 开头,否则 pnpm 会把它误当 commit spec、静默装成仓库根包):
 
 ```bash
-dsh plugin --profile web add 'github:crazythinking/ai-coding-qa-pipeline#path:/dsh'
+dsh plugin --profile web add 'github:crazythinking/ai-coding-qa-pipeline#path:dsh'
 ```
 
 ### 本地开发(link)
