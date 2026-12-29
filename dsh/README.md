@@ -27,7 +27,7 @@ dsh/
 
 ## 要求
 
-- DSH **0.2.x**(Agent Preset 由 `@deepseek-ai/dsh-agent-preset` + registry 提供)
+- DSH **0.4.x**(已验证 `0.4.0-rc.1`;Agent Preset 由 `@deepseek-ai/dsh-agent-preset` + registry 提供;编排者预设挂 `@deepseek-ai/dsh-tool-subagent-control`,需 DSH 提供该插件)
 - profile 需包含 `agentPresets` 注册表(web / desktop 模板自带;TUI 没有 → 七个 preset 行保持 dormant,门禁工具与技能仍可用)
 
 ## 安装

@@ -167,7 +167,11 @@ function orchestratorRow(agents: AgentFile[]): Record<string, unknown> {
         { id: 'tool-skill', name: '@deepseek-ai/dsh-tool-skill' },
         { id: 'tool-todo', name: '@deepseek-ai/dsh-tool-todo', config: { allowParallelInProgress: true } },
         { id: 'tool-ask-user', name: '@deepseek-ai/dsh-tool-ask-user' },
-          ...agents.map(delegationRow),
+        // spawn 后端声明 continuable,委派工具描述会要求模型用 send_message 续接;
+        // 必须配套挂控制工具组,否则工具目录与描述矛盾(UNKNOWN_TOOL)。
+        // 只挂编排者:控制组的身份提示会引导子代理自行回报,与一次性角色契约冲突。
+        { id: 'tool-subagent-control', name: '@deepseek-ai/dsh-tool-subagent-control', config: { interrupt: false } },
+        ...agents.map(delegationRow),
       ],
     },
   }

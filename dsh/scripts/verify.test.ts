@@ -36,7 +36,7 @@ describe('DSH bundle manifest', () => {
     expect(existsSync(join(DSH, 'lib', 'gates.js'))).toBe(true)
   })
 
-  test('patch 含宿主门禁工具、技能 provider、7 个 preset、6 个子代理工具', () => {
+  test('patch 含宿主门禁工具、技能 provider、7 个 preset、编排者控制工具、6 个子代理工具', () => {
     const patch = readFileSync(join(DSH, 'cordis.patch.yml'), 'utf8')
     expect(patch).toContain("id: ai-coding-qa-pipeline-tools")
     expect(patch).toContain("id: ai-coding-qa-pipeline-skills")
@@ -52,6 +52,10 @@ describe('DSH bundle manifest', () => {
     expect(patch.match(/maxBytes: 65536/g)?.length).toBe(7)
     expect(patch.match(/sampleOverCapGlobResults: false/g)?.length).toBe(6)
     expect(patch.match(/provider: spawn/g)?.length).toBe(6)
+    // spawn 后端声明 continuable,委派工具描述会宣传 send_message;编排者必须挂控制工具组。
+    // 只挂编排者一次,避免向六个执行角色注入协作身份提示。
+    expect(patch.match(/name: "@deepseek-ai\/dsh-tool-subagent-control"/g)?.length).toBe(1)
+    expect(patch).toMatch(/id: tool-subagent-control\n\s+name: "@deepseek-ai\/dsh-tool-subagent-control"\n\s+config:\n\s+interrupt: false/)
     // 0.2.x 的 tool-subagent 已无 enableRunInBackground 字段,不要写未知键。
     expect(patch).not.toContain('enableRunInBackground')
     // preset 行靠 dsh-agent-preset 的 inject 等待 agentPresets 服务:
