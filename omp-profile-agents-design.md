@@ -413,7 +413,7 @@ ai-coding-qa-pipeline/(独立插件项目,~/apps/ai-coding-qa-pipeline)
 
 安装(每台目标机的omp实例,一次,一步到位):
   omp plugin install github:crazythinking/ai-coding-qa-pipeline   # GitHub 源:agents/skills/门禁工具全部就位,免 bun link
-  # 本地: omp plugin install /path/to/ai-coding-qa-pipeline-0.1.0.tgz
+  # 本地: omp plugin install /path/to/ai-coding-qa-pipeline-0.1.1.tgz
   插件 extension 注册 4 个门禁工具(qa_spec_check/qa_crap_check/qa_doctor/qa_pipeline_state),
   主会话会话内直接调用,无需 CLI 进 PATH;CLI 为等价薄壳供独立场景回退。
 

@@ -21,7 +21,7 @@ agent 正文只引用项目级 `.omp/quality.yml`(不写死路径);门禁由插�
 
 ```bash
 omp plugin install github:crazythinking/ai-coding-qa-pipeline   # GitHub 源:agents/skills/tools 全部就位,免 bun link
-# 本地 tarball / 目录: omp plugin install /path/to/ai-coding-qa-pipeline-0.1.0.tgz
+# 本地 tarball / 目录: omp plugin install /path/to/ai-coding-qa-pipeline-0.1.1.tgz
 ```
 
 安装即得:6 个 agent 全局可用、4 个门禁工具注册(主会话直接调用,无需 CLI 进 PATH)、skills 可被技能发现。
