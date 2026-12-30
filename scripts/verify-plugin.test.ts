@@ -315,6 +315,22 @@ describe("src/gates.ts 单元层", () => {
     } finally { fx.cleanup(); }
   });
 
+  test("doctor 插件自带工具名(qa_spec_check/qa_crap_check)视为在位,不查 PATH", () => {
+    const fx = makeFixture();
+    try {
+      const q = fx.write(
+        "quality.yml",
+        "e2e: null\nspec:\n  check: qa_spec_check spec_path={spec_path} qa_flow_path={qa_flow_path} requirement_path={requirement_path}\n" +
+          "languages:\n  python:\n    test: cat\n    complexity: qa_crap_check threshold=6 paths={diff_source_paths}\n",
+      );
+      const r = doctor(q);
+      const joined = r.lines.join("\n");
+      expect(r.exitCode).toBe(0, joined);
+      expect(joined).toContain("[OK]       spec.check");
+      expect(joined).toContain("[OK]       python.complexity");
+    } finally { fx.cleanup(); }
+  });
+
   test("doctor e2e 多值:单值/数组/逗号分隔合法,非法取值 exit=2", () => {
     const fx = makeFixture();
     try {

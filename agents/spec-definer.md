@@ -31,7 +31,7 @@ output:
 
 ## requirement.md(需求基线,溯源闭环的锚点)
 
-固定骨架(校验器 ai-coding-qa-pipeline spec-check --requirement 按此解析,格式不可自由发挥):
+固定骨架(校验器 qa_spec_check 传 requirement_path 时按此解析,格式不可自由发挥):
 
   # 需求: <功能名>
   ## 验收项
@@ -72,7 +72,7 @@ output:
 - 每场景恰好三步家族:假如(Given/前置)、当(When/操作)、那么(Then/预期);
   可多场景,也可用"场景大纲";文件头 # language 必须与关键字一致。
 
-qa-flow.md 固定模板(校验器 ai-coding-qa-pipeline spec-check 按此结构检查,必须一字不差):
+qa-flow.md 固定模板(校验器 qa_spec_check 按此结构检查,必须一字不差):
   # QA 流程:<功能名>
   ## 前置条件
   - <前置条件项,每项一行>

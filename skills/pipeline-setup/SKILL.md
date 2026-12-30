@@ -61,12 +61,12 @@ architect_signal:      # architect 派发阈值(§6 触发信号)
   modules_touched: 3   # 触碰顶层模块数≥3
 e2e: cli               # 可用验证面(默认面): cli|http|playwright|null;支持多值(YAML 数组/逗号分隔,如 [cli, playwright]);null=G4跳过,终点G3
 spec:                  # G0 规格门禁(主会话派发 spec-definer 后亲自跑)
-  check: ai-coding-qa-pipeline spec-check --requirement {requirement_path} {spec_path} {qa_flow_path}
+  check: qa_spec_check spec_path={spec_path} qa_flow_path={qa_flow_path} requirement_path={requirement_path}
 languages:
   python:
     test: pytest {diff_test_paths} -q
     coverage: coverage run -m pytest {diff_test_paths}
-    complexity: ai-coding-qa-pipeline crap-check --threshold 6 {diff_source_paths}
+    complexity: qa_crap_check threshold=6 paths={diff_source_paths}
     mutation: mutmut run    # 全量变异;3.x 移除 --paths-to-mutate,diff 范围由主会话跑后核对(见 lang-profiles)
     arch: lint-imports
   shell:
@@ -76,7 +76,7 @@ languages:
 ```
 
 - `{diff_source_paths}` / `{diff_test_paths}` 为空时(如 feature 只改测试),对应门禁用整目录兜底或跳过,主会话决策并在报告中说明。
-- 命令首词必须是可在 PATH 找到的工具(doctor 按此校验在位性)。
+- 命令首词为插件自带门禁工具名(`qa_spec_check` / `qa_crap_check`,参数用 `name=value` 形式,执行时直接传给同名工具)时,`doctor` 视为在位(不查 PATH);其余命令首词必须是可在 PATH 找到的工具(doctor 按此校验在位性)。
 - **列表占位符的注入分隔符与根相对转换**按目标工具 CLI 语义决定:`{diff_source_paths}` 默认空格分隔(stryker `--mutate` 为逗号分隔);命令含 `cd <项目根>` 时,该 gate 的 diff 集 = `git diff` 落在该项目根下的文件,注入值转项目根相对(剥掉 cd 前缀),cd 目标是仓库根时剥前缀为空操作。
 
 **落地门禁模板文件**(被选语言的门禁命令依赖的项目侧前置,与 quality.yml 一并落盘):

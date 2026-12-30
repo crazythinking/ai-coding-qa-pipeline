@@ -415,7 +415,16 @@ export const INSTALL_HINTS: Record<string, string> = {
   shellcheck: "apt install shellcheck / brew install shellcheck / Windows: winget install koalaman.shellcheck",
   mvn: "apt install maven / sdk install maven / Windows: winget install Apache.Maven",
   "gherkin-utils": "bun add -g @cucumber/gherkin-utils",
-  "ai-coding-qa-pipeline": "由插件自带门禁工具(omp 扩展 / DSH 工具),无需独立安装 CLI",
+  "ai-coding-qa-pipeline": "旧 CLI 口径已弃用:quality.yml 请改用 qa_spec_check / qa_crap_check 工具名(插件自带,doctor 视为在位)",
+};
+
+/** 插件自带门禁工具名:随插件注册为宿主工具(omp extension / DSH Host 工具),不依赖 PATH。
+ *  doctor 首词命中时直接视为在位,不跑 which/where。 */
+const PLUGIN_GATE_TOOLS: Record<string, true> = {
+  qa_spec_check: true,
+  qa_crap_check: true,
+  qa_doctor: true,
+  qa_pipeline_state: true,
 };
 
 interface GateEntry {
@@ -554,7 +563,8 @@ export function doctor(qPath: string, cwd = process.cwd()): DoctorOutcome {
     const tool = leadingTool(gate.cmd);
     // Windows 无 which;where(.exe) 是系统自带,退出码语义一致(找到=0,未找到=1)。
     const lookup = process.platform === "win32" ? "where" : "which";
-    const found = spawnSync(lookup, [tool], { encoding: "utf8", cwd }).status === 0;
+    // 插件自带工具(qa_*)由宿主注册,不查 PATH;其余命令首词按 PATH 可寻执行文件检查。
+    const found = PLUGIN_GATE_TOOLS[tool] === true || spawnSync(lookup, [tool], { encoding: "utf8", cwd }).status === 0;
     if (found) {
       const deep = deepPreChecks(gate.label, gate.cmd, cwd);
       if (deep.length > 0) {

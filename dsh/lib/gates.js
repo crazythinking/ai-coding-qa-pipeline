@@ -381,7 +381,13 @@ var INSTALL_HINTS = {
   shellcheck: "apt install shellcheck / brew install shellcheck / Windows: winget install koalaman.shellcheck",
   mvn: "apt install maven / sdk install maven / Windows: winget install Apache.Maven",
   "gherkin-utils": "bun add -g @cucumber/gherkin-utils",
-  "ai-coding-qa-pipeline": "由插件自带门禁工具(omp 扩展 / DSH 工具),无需独立安装 CLI"
+  "ai-coding-qa-pipeline": "旧 CLI 口径已弃用:quality.yml 请改用 qa_spec_check / qa_crap_check 工具名(插件自带,doctor 视为在位)"
+};
+var PLUGIN_GATE_TOOLS = {
+  qa_spec_check: true,
+  qa_crap_check: true,
+  qa_doctor: true,
+  qa_pipeline_state: true
 };
 function collectGates(root) {
   const gates = [];
@@ -502,7 +508,7 @@ function doctor(qPath, cwd = process.cwd()) {
     }
     const tool = leadingTool(gate.cmd);
     const lookup = process.platform === "win32" ? "where" : "which";
-    const found = spawnSync(lookup, [tool], { encoding: "utf8", cwd }).status === 0;
+    const found = PLUGIN_GATE_TOOLS[tool] === true || spawnSync(lookup, [tool], { encoding: "utf8", cwd }).status === 0;
     if (found) {
       const deep = deepPreChecks(gate.label, gate.cmd, cwd);
       if (deep.length > 0) {
@@ -638,11 +644,11 @@ function pipelineState(op, args, cwd = process.cwd()) {
   return { lines: ["用法: ai-coding-qa-pipeline pipeline-state read|update <state.json路径> [json]"], exitCode: 2 };
 }
 export {
-  specCheck,
-  pipelineStateUpdate,
-  pipelineStateRead,
-  pipelineState,
-  doctor,
+  INSTALL_HINTS,
   crapCheck,
-  INSTALL_HINTS
+  doctor,
+  pipelineState,
+  pipelineStateRead,
+  pipelineStateUpdate,
+  specCheck
 };

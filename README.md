@@ -93,15 +93,15 @@ dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.6.tgz
 
 ```yaml
 spec:                                    # G0 规格门禁(主会话派发 spec-definer 后亲自跑)
-  check: ai-coding-qa-pipeline spec-check --requirement {requirement_path} {spec_path} {qa_flow_path}
+  check: qa_spec_check spec_path={spec_path} qa_flow_path={qa_flow_path} requirement_path={requirement_path}
 languages:
   python:
     test: pytest {diff_test_paths} -q
-    complexity: ai-coding-qa-pipeline crap-check --threshold 6 {diff_source_paths}
+    complexity: qa_crap_check threshold=6 paths={diff_source_paths}
     mutation: mutmut run    # 全量变异;3.x 移除 --paths-to-mutate,diff 范围由主会话跑后核对
 ```
 
-quality.yml 命令字符串仍是协议事实源(doctor 按首词查在位性、CLI 可独立执行);主会话在会话内**优先用等价工具**(`qa_spec_check`/`qa_crap_check`/`qa_doctor`)执行同一门禁,占位符实参直接作为工具参数。
+quality.yml 是协议事实源:插件自带门禁写工具名(`qa_spec_check`/`qa_crap_check`,参数 `name=value`),`doctor` 视为在位(不查 PATH);外部工具门禁写 shell 命令字符串,`doctor` 按首词查 PATH 在位性。主会话/角色按首词路由到同名工具或 CLI,占位符实参直接作为工具参数。CLI 仍可独立执行(见上表)。
 
 占位符由主会话执行门禁时注入,quality.yml 对所有 feature 稳定、不写死具体文件路径:
 

@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parse as parseYaml } from 'yaml'
-import { specCheck, pipelineState } from '../lib/gates.js'
+import { specCheck, pipelineState, doctor } from '../lib/gates.js'
 
 const DSH = join(import.meta.dir, '..')
 const ROOT = join(DSH, '..')
@@ -70,6 +70,20 @@ describe('门禁核心(编译产物)', () => {
     expect(specCheck('spec.feature', 'qa-flow.md', dir).exitCode).toBe(0)
     writeFileSync(join(dir, 'spec.feature'), BAD_SPEC)
     expect(specCheck('spec.feature', 'qa-flow.md', dir).exitCode).toBe(1)
+  })
+
+  test('doctor 将插件自带工具名视为在位(不查 PATH)', () => {
+    const dir = fixture()
+    writeFileSync(
+      join(dir, 'quality.yml'),
+      'e2e: null\nspec:\n  check: qa_spec_check spec_path={spec_path} qa_flow_path={qa_flow_path}\n' +
+        'languages:\n  python:\n    complexity: qa_crap_check threshold=6 paths={diff_source_paths}\n',
+    )
+    const r = doctor('quality.yml', dir)
+    const joined = r.lines.join('\n')
+    expect(r.exitCode).toBe(0)
+    expect(joined).toContain('[OK]       spec.check')
+    expect(joined).toContain('[OK]       python.complexity')
   })
 
   test('编排状态读写闭环,坏 JSON 拒绝写入', () => {

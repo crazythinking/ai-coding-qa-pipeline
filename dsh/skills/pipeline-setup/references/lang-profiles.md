@@ -17,7 +17,7 @@ pipeline-setup 技能第 0 步探测时引用。**全部为"建议,非断言"**�
 
 | 语言 | 构建文件 | test | coverage | complexity | mutation | arch/lint |
 |---|---|---|---|---|---|---|
-| python | pyproject.toml / setup.py / requirements.txt | `pytest {diff_test_paths} -q` | `coverage run -m pytest {diff_test_paths}` | `ai-coding-qa-pipeline crap-check --threshold 6 {diff_source_paths}` | `mutmut run`(全量变异;3.x 移除 `--paths-to-mutate`,路径走 config `[mutmut] source_paths=src/`,diff 范围由主会话跑后核对) | `lint-imports`(import-linter 契约) |
+| python | pyproject.toml / setup.py / requirements.txt | `pytest {diff_test_paths} -q` | `coverage run -m pytest {diff_test_paths}` | `qa_crap_check threshold=6 paths={diff_source_paths}` | `mutmut run`(全量变异;3.x 移除 `--paths-to-mutate`,路径走 config `[mutmut] source_paths=src/`,diff 范围由主会话跑后核对) | `lint-imports`(import-linter 契约) |
 | shell | — | `bats {diff_test_paths}` | `null` | `null`(shell 无通用复杂度工具,该维度门禁不启用;复杂 shell 用 shellcheck lint 兜底) | `null`(二期选型) | `shellcheck {diff_source_paths}` |
 | java | pom.xml / build.gradle | `mvn -q test` | `mvn -q org.jacoco:jacoco-maven-plugin:check` | `mvn -q pmd:check`(cyclomatic/NPath,ruleset 用 templates/pmd-ruleset.xml 落地) | `mvn -q org.pitest:pitest-maven:mutationCoverage -DwithHistory` | `mvn -q arch-unit` |
 | typescript | package.json / tsconfig.json | `npm test` | `vitest run --coverage`(jest/其他框架按其 CLI) | `eslint --rule 'complexity: [error, 10]' {diff_source_paths}`(eslint 内置 cyclomatic 规则) | `cd <前端根> && npx stryker run --mutate "{diff_source_paths}"`(注入值=前端根相对、逗号分隔;变异范围只达本次 diff,conf 默认全量仅裸跑兜底) | `depcruise {diff_source_paths}`(dependency-cruiser 依赖约束)/ `eslint {diff_source_paths}` lint |
