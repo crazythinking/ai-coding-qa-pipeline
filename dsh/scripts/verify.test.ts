@@ -36,6 +36,12 @@ describe('DSH bundle manifest', () => {
     expect(existsSync(join(DSH, 'lib', 'gates.js'))).toBe(true)
   })
 
+  test('版本号与根 package.json 一致(统一版本源)', () => {
+    const rootPkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string }
+    const dshPkg = JSON.parse(readFileSync(join(DSH, 'package.json'), 'utf8')) as { version: string }
+    expect(dshPkg.version).toBe(rootPkg.version)
+  })
+
   test('patch 含宿主门禁工具、技能 provider、7 个 preset、编排者控制工具、6 个子代理工具', () => {
     const patch = readFileSync(join(DSH, 'cordis.patch.yml'), 'utf8')
     expect(patch).toContain("id: ai-coding-qa-pipeline-tools")

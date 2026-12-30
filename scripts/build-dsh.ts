@@ -209,8 +209,19 @@ async function copySkills() {
   await cp(join(ROOT, 'skills'), join(DSH, 'skills'), { recursive: true })
 }
 
+/** 版本号统一:根 package.json 是唯一版本源,DSH 包构建时跟随同步。 */
+async function syncDshVersion() {
+  const rootPkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')) as { version: string }
+  const dshPkgPath = join(DSH, 'package.json')
+  const dshPkg = JSON.parse(await readFile(dshPkgPath, 'utf8')) as Record<string, unknown>
+  if (dshPkg.version === rootPkg.version) return
+  dshPkg.version = rootPkg.version
+  await writeFile(dshPkgPath, JSON.stringify(dshPkg, null, 2) + '\n')
+}
+
 await mkdir(join(DSH, 'lib'), { recursive: true })
 await buildGates()
 await copySkills()
 await buildPatch(await readAgents())
+await syncDshVersion()
 console.log('dsh bundle generated: lib/gates.js, cordis.patch.yml, skills/')

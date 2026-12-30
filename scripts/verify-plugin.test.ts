@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { loadExtensions } from "@oh-my-pi/pi-coding-agent/extensibility/extensions";
@@ -313,6 +313,12 @@ describe("src/gates.ts 单元层", () => {
       expect(joined).toContain("[OK]       typescript.coverage");
       expect(joined).toContain("[OK]       typescript.mutation");
     } finally { fx.cleanup(); }
+  });
+
+  test("根 package.json 与 dsh/package.json 版本号一致(统一版本源)", () => {
+    const rootPkg = JSON.parse(readFileSync(join(import.meta.dir, "..", "package.json"), "utf8")) as { version: string };
+    const dshPkg = JSON.parse(readFileSync(join(import.meta.dir, "..", "dsh", "package.json"), "utf8")) as { version: string };
+    expect(dshPkg.version).toBe(rootPkg.version);
   });
 
   test("doctor 插件自带工具名(qa_spec_check/qa_crap_check)视为在位,不查 PATH", () => {

@@ -21,7 +21,7 @@ agent 正文只引用项目级 `.omp/quality.yml`(不写死路径);门禁由插�
 
 ```bash
 omp plugin install github:crazythinking/ai-coding-qa-pipeline   # GitHub 源:agents/skills/tools 全部就位,免 bun link
-# 本地 tarball / 目录: omp plugin install /path/to/ai-coding-qa-pipeline-0.1.1.tgz
+# 本地 tarball / 目录: omp plugin install /path/to/ai-coding-qa-pipeline-0.2.0.tgz
 ```
 
 安装即得:6 个 agent 全局可用、4 个门禁工具注册(主会话直接调用,无需 CLI 进 PATH)、skills 可被技能发现。
@@ -40,7 +40,7 @@ dsh plugin --profile web add /path/to/ai-coding-qa-pipeline/dsh
 
 # 或打 tarball 安装(注意 pnpm 11 供应链校验,后续 pnpm add 可能报本地版本 404)
 cd dsh && bun pm pack
-dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.7.tgz
+dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.2.0.tgz
 ```
 
 - 门禁:Host 工具 `qa_spec_check` / `qa_crap_check` / `qa_doctor` / `qa_pipeline_state`(与 omp 同名同行为)

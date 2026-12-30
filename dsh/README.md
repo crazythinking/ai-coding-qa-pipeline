@@ -52,7 +52,7 @@ dsh plugin --profile web add /path/to/ai-coding-qa-pipeline/dsh
 
 ```bash
 cd dsh && bun pm pack
-dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.1.7.tgz
+dsh plugin --profile web add ./dsh-ai-coding-qa-pipeline-0.2.0.tgz
 ```
 
 发布到 npm 后:
